@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - DJ Máscara</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #0f0f0f;
+            color: white;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background-color: black;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 18px;
+        }
+
+        header a:hover {
+            color: #f04e23;
+        }
+
+        .admin-panel {
+            margin: 50px auto;
+            max-width: 600px;
+            background-color: #1c1c1c;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .admin-panel h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .admin-panel form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-panel input,
+        .admin-panel button {
+            margin: 10px 0;
+            padding: 10px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+        }
+
+        .admin-panel input[type="file"] {
+            background-color: #2c2c2c;
+            color: white;
+        }
+
+        .admin-panel button {
+            background-color: #f04e23;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .admin-panel button:hover {
+            background-color: #d33b1c;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="/fotos/LOGO DJMASCARA 2023.png" alt="Logo DJ Máscara" style="max-width: 200px;">
+        </div>
+        
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="#bio">Bio</a>
+            <a href="#downloads">Baixar CDs</a>
+            <a href="#contato">Contato</a>
+            <a href="paineldecontro.html">Admin</a>
+        </nav>
+    </header>
+
+    <section class="admin-panel">
+        <h2>Administração de CDs</h2>
+        <form id="admin-form">
+            <input type="text" id="cd-title" placeholder="Título do CD" required>
+            <input type="url" id="cd-link" placeholder="Link para Download" required>
+            <input type="file" id="cd-image" accept="image/*" required>
+            <button type="submit">Adicionar CD</button>
+        </form>
+        <div class="download-list"></div>
+    </section>
+
+    <script>
+        // Referências ao formulário e à lista
+        const adminForm = document.getElementById('admin-form');
+        const downloadList = document.querySelector('.download-list');
+
+        // Função para carregar CDs do localStorage
+        function loadCDs() {
+            const cds = JSON.parse(localStorage.getItem('cds')) || [];
+            cds.forEach(cd => addCDToList(cd));
+        }
+
+        // Função para adicionar um CD à interface
+        function addCDToList(cd) {
+            const newCD = document.createElement('div');
+            newCD.classList.add('download-item');
+
+            newCD.innerHTML = `
+                <img src="${cd.image}" alt="${cd.title}" style="width: 100px; height: 100px;">
+                <a href="${cd.link}" download>${cd.title}</a>
+            `;
+
+            downloadList.appendChild(newCD);
+        }
+
+        // Adicionar novo CD ao localStorage e à lista
+        adminForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            const title = document.getElementById('cd-title').value;
+            const link = document.getElementById('cd-link').value;
+            const imageInput = document.getElementById('cd-image');
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                const newCD = {
+                    title: title,
+                    link: link,
+                    image: e.target.result,
+                };
+
+                // Salvar no localStorage
+                const cds = JSON.parse(localStorage.getItem('cds')) || [];
+                cds.push(newCD);
+                localStorage.setItem('cds', JSON.stringify(cds));
+
+                // Adicionar à lista no painel
+                addCDToList(newCD);
+
+                // Resetar o formulário
+                adminForm.reset();
+            };
+
+            if (imageInput.files[0]) {
+                reader.readAsDataURL(imageInput.files[0]);
+            }
+        });
+
+        // Carregar CDs ao abrir o painel
+        loadCDs();
+    </script>
+</body>
+</html>
